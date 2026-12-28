@@ -310,8 +310,17 @@ async function teachers() {
   const prev = $('#tSearch')?.value || '';
   const prevF = $('#tFilter')?.value || 'all';
   const all = await rpc('admin_list_teachers');
+  const activeCount = all.filter(t => !t.is_suspended).length;
+  const suspendedCount = all.filter(t => !!t.is_suspended).length;
+  const totalBalance = all.reduce((sum, t) => sum + Number(t.wallet_balance_sdg || 0), 0);
   const el = section('teachers');
   el.innerHTML = `<div class="panel"><h2>المعلمون</h2>
+    <div class="grid" style="margin-top:14px">
+      <div class="stat"><span>إجمالي المعلمين</span><b>${all.length}</b></div>
+      <div class="stat"><span>المعلمون النشطون</span><b>${activeCount}</b></div>
+      <div class="stat"><span>المعلمون الموقوفون</span><b>${suspendedCount}</b></div>
+      <div class="stat"><span>إجمالي الأرصدة</span><b>${sdg(totalBalance)}</b></div>
+    </div>
     <div class="row" style="margin-bottom:10px">
       <div><input id="tSearch" type="search" autocomplete="off" placeholder="ابحث بالاسم أو البريد أو الهاتف..."></div>
       <div style="flex:0 0 150px"><select id="tFilter">
