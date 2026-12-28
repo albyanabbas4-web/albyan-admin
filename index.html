@@ -6,92 +6,53 @@
 <title>لوحة تحكم البيان التعليمية</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <style>
-  :root {
-    --bg:#f4f7fb; --card:#fff; --text:#172033; --muted:#7b8798; --line:#e7edf5;
-    --primary:#6c63df; --primary-dark:#554bbd; --primary-soft:#efefff;
-    --ok:#12a76d; --bad:#df5564; --warn:#e49a32; --nav:#17182b;
-    --shadow:0 12px 32px rgba(27,39,71,.07);
+  :root { --bg:#f4f6f8; --card:#fff; --text:#1c2733; --muted:#66727f; --line:#e1e6eb;
+          --primary:#1d4ed8; --ok:#15803d; --bad:#b91c1c; --warn:#b45309; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#10161c; --card:#18212a; --text:#e8eef3; --muted:#93a1ae; --line:#2a3743;
+            --primary:#6ea0ff; --ok:#4ade80; --bad:#f87171; --warn:#fbbf24; }
   }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:Inter,Tahoma,"Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--text); }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; background:var(--bg); color:var(--text); }
   [hidden] { display:none !important; }
-  button,input,select { font:inherit; }
-  button { transition:.18s ease; }
-  .btn { background:var(--primary); color:#fff; border:0; border-radius:10px; padding:9px 15px; cursor:pointer; box-shadow:0 6px 16px rgba(108,99,223,.16); }
-  .btn:hover { background:var(--primary-dark); transform:translateY(-1px); }
-  .btn.ghost { background:#fff; color:var(--primary); border:1px solid #dadff1; box-shadow:none; }
-  .btn.ghost:hover { background:var(--primary-soft); }
-  .btn.ok { background:var(--ok); box-shadow:0 6px 16px rgba(18,167,109,.14); }
-  .btn.bad { background:var(--bad); box-shadow:0 6px 16px rgba(223,85,100,.14); }
-  .btn:disabled { opacity:.55; cursor:default; transform:none; }
-  input,select { min-height:42px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--text); width:100%; outline:none; }
-  input:focus,select:focus { border-color:#aaa7ee; box-shadow:0 0 0 3px rgba(108,99,223,.09); }
-  #login { max-width:390px; margin:11vh auto; background:var(--card); padding:32px; border-radius:20px; border:1px solid var(--line); box-shadow:var(--shadow); }
-  #login::before { content:"لوحة الإدارة"; display:block; width:58px; height:58px; margin:0 auto 18px; border-radius:16px; background:linear-gradient(135deg,#7d74ed,#5147bd); color:#fff; text-align:center; line-height:58px; font-size:18px; box-shadow:0 12px 24px rgba(108,99,223,.25); }
-  #login h1 { margin:0 0 24px; font-size:21px; text-align:center; }
-  #login label { display:block; margin:14px 0 6px; color:var(--muted); font-size:13px; font-weight:600; }
-  #loginBtn { height:46px; margin-top:10px; font-weight:700; }
-  #app { min-height:100vh; }
-  header { height:76px; display:flex; align-items:center; gap:10px; padding:0 28px; background:rgba(255,255,255,.94); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:20; backdrop-filter:blur(12px); margin-right:250px; }
-  header h1 { font-size:19px; margin:0; flex:1; }
-  header .icon-btn { width:42px; height:42px; padding:0; display:grid; place-items:center; border-radius:12px; }
-  .sidebar { position:fixed; inset:0 auto 0 0; width:250px; background:var(--nav); color:#fff; z-index:30; display:flex; flex-direction:column; direction:rtl; }
-  .brand { height:76px; display:flex; align-items:center; gap:12px; padding:0 22px; border-bottom:1px solid rgba(255,255,255,.08); }
-  .brand-mark { width:40px; height:40px; border-radius:12px; display:grid; place-items:center; background:linear-gradient(135deg,#837bea,#5d54c8); font-weight:800; box-shadow:0 8px 18px rgba(108,99,223,.28); }
-  .brand-text strong { display:block; font-size:15px; }
-  .brand-text span { display:block; margin-top:3px; color:#aeb2cd; font-size:11px; }
-  nav { flex:1; padding:18px 12px; overflow-y:auto; }
-  nav button { width:100%; display:flex; align-items:center; gap:11px; background:transparent; border:0; border-radius:11px; padding:11px 12px; margin:3px 0; color:#adb1c9; cursor:pointer; white-space:nowrap; text-align:right; }
-  nav button .nav-icon { width:34px; height:34px; flex:0 0 34px; display:grid; place-items:center; border-radius:9px; background:rgba(255,255,255,.06); font-size:14px; }
-  nav button:hover { color:#fff; background:rgba(255,255,255,.055); }
-  nav button.active { background:linear-gradient(90deg,rgba(108,99,223,.28),rgba(108,99,223,.09)); color:#fff; }
-  nav button.active .nav-icon { background:var(--primary); }
-  .badge { background:var(--bad); color:#fff; border-radius:20px; min-width:20px; height:20px; padding:0 6px; display:inline-grid; place-items:center; font-size:11px; margin-inline-start:auto; }
-  main { padding:26px 28px 40px; margin-right:250px; max-width:1500px; }
-  .page-heading { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
-  .page-heading h2 { margin:0; font-size:20px; }
-  .grid { display:grid; grid-template-columns:repeat(4,minmax(150px,1fr)); gap:14px; margin-bottom:18px; }
-  .stat { min-height:118px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; box-shadow:0 8px 24px rgba(27,39,71,.035); position:relative; overflow:hidden; }
-  .stat::after { content:""; position:absolute; width:90px; height:90px; border-radius:50%; background:var(--primary-soft); left:-42px; bottom:-48px; opacity:.8; }
-  .stat span { color:var(--muted); font-size:13px; font-weight:600; }
-  .stat b { display:block; font-size:28px; margin-top:12px; letter-spacing:-.5px; }
-  .panel { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; margin-bottom:16px; overflow-x:auto; box-shadow:0 8px 24px rgba(27,39,71,.035); }
-  .panel h2 { font-size:16px; margin:0 0 14px; }
-  table { width:100%; border-collapse:separate; border-spacing:0; font-size:13px; }
-  th,td { text-align:start; padding:12px 10px; border-bottom:1px solid var(--line); vertical-align:middle; }
-  th { color:var(--muted); font-weight:700; white-space:nowrap; background:#fafbfe; }
-  th:first-child { border-radius:0 10px 10px 0; } th:last-child { border-radius:10px 0 0 10px; }
-  tbody tr { transition:.15s; } tbody tr:hover { background:#fbfbff; }
-  td .btn { padding:7px 10px; font-size:12px; margin-inline-end:4px; }
-  .empty { color:var(--muted); padding:32px 18px; text-align:center; background:#fafbfe; border-radius:12px; }
-  .tag { display:inline-flex; align-items:center; gap:5px; padding:5px 9px; border-radius:20px; font-size:12px; background:var(--line); }
-  .tag.pending { color:#a56a18; background:#fff4df; } .tag.accepted,.tag.arrived { color:#5450b8; background:#efefff; }
-  .tag.in_progress { color:#087d53; background:#e8f7f1; } .tag.completed { color:#087d53; background:#e8f7f1; } .tag.cancelled { color:#bd3e4b; background:#fdecef; }
-  #map { height:420px; border-radius:12px; margin-bottom:12px; z-index:0; border:1px solid var(--line); }
-  #toast { position:fixed; bottom:24px; inset-inline:250px 24px; margin-inline:auto; width:fit-content; max-width:70vw; background:#25283c; color:#fff; padding:12px 18px; border-radius:12px; z-index:50; box-shadow:0 12px 32px rgba(23,32,51,.24); }
-  #modal { position:fixed; inset:0; background:rgba(18,21,38,.58); backdrop-filter:blur(5px); display:flex; align-items:center; justify-content:center; z-index:40; padding:16px; }
-  #modal .box { background:var(--card); border-radius:18px; padding:22px; max-width:760px; width:100%; max-height:90vh; overflow:auto; box-shadow:0 24px 70px rgba(18,21,38,.28); }
-  #modal img { max-width:100%; border-radius:10px; margin:8px 0; border:1px solid var(--line); }
+  button, input, select { font:inherit; }
+  .btn { background:var(--primary); color:#fff; border:0; border-radius:8px; padding:8px 14px; cursor:pointer; }
+  .btn.ghost { background:transparent; color:var(--primary); border:1px solid var(--primary); }
+  .btn.ok { background:var(--ok); } .btn.bad { background:var(--bad); }
+  .btn:disabled { opacity:.5; cursor:default; }
+  input, select { padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--text); width:100%; }
+  #login { max-width:360px; margin:12vh auto; background:var(--card); padding:24px; border-radius:14px; border:1px solid var(--line); }
+  #login h1 { margin:0 0 16px; font-size:20px; text-align:center; }
+  #login label { display:block; margin:10px 0 4px; color:var(--muted); font-size:14px; }
+  header { display:flex; align-items:center; gap:12px; padding:12px 20px; background:var(--card); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
+  header h1 { font-size:18px; margin:0; flex:1; }
+  nav { display:flex; gap:6px; padding:10px 20px; overflow-x:auto; background:var(--card); border-bottom:1px solid var(--line); }
+  nav button { background:transparent; border:0; padding:8px 14px; border-radius:8px; color:var(--muted); cursor:pointer; white-space:nowrap; }
+  nav button.active { background:var(--primary); color:#fff; }
+  .badge { background:var(--bad); color:#fff; border-radius:10px; padding:0 7px; font-size:12px; margin-inline-start:6px; }
+  main { padding:20px; max-width:1200px; margin:0 auto; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:20px; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
+  .stat b { display:block; font-size:26px; margin-top:4px; }
+  .stat span { color:var(--muted); font-size:13px; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:16px; overflow-x:auto; }
+  .panel h2 { font-size:16px; margin:0 0 10px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:start; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  th { color:var(--muted); font-weight:600; white-space:nowrap; }
+  td .btn { padding:5px 10px; font-size:13px; margin-inline-end:4px; }
+  .empty { color:var(--muted); padding:18px; text-align:center; }
+  .tag { display:inline-block; padding:2px 8px; border-radius:10px; font-size:12px; background:var(--line); }
+  .tag.pending { color:var(--warn); } .tag.accepted,.tag.arrived { color:var(--primary); }
+  .tag.in_progress { color:var(--ok); } .tag.completed { color:var(--ok); } .tag.cancelled { color:var(--bad); }
+  #map { height:420px; border-radius:10px; margin-bottom:12px; z-index:0; }
+  #toast { position:fixed; bottom:20px; inset-inline:0; margin:auto; width:fit-content; max-width:90vw; background:#1c2733; color:#fff; padding:10px 18px; border-radius:10px; z-index:50; }
+  #modal { position:fixed; inset:0; background:rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; z-index:40; padding:16px; }
+  #modal .box { background:var(--card); border-radius:14px; padding:18px; max-width:760px; width:100%; max-height:90vh; overflow:auto; }
+  #modal img { max-width:100%; border-radius:8px; margin:8px 0; border:1px solid var(--line); }
   .row { display:flex; gap:10px; flex-wrap:wrap; align-items:end; }
   .row > div { flex:1; min-width:160px; }
   .muted { color:var(--muted); font-size:13px; }
-  @media (max-width:1050px) { .grid { grid-template-columns:repeat(2,minmax(150px,1fr)); } }
-  @media (max-width:760px) {
-    .sidebar { width:72px; }
-    .brand { padding:0; justify-content:center; } .brand-text { display:none; }
-    nav { padding:14px 8px; } nav button { justify-content:center; padding:8px 0; }
-    nav button .nav-label { display:none; } nav button .nav-icon { width:38px; height:38px; }
-    .badge { position:absolute; margin:-28px -4px 0 0; min-width:18px; height:18px; }
-    header { margin-right:72px; height:68px; padding:0 16px; }
-    header h1 { font-size:16px; }
-    main { margin-right:72px; padding:18px 14px 32px; }
-    #toast { inset-inline:84px 12px; max-width:none; }
-  }
-  @media (max-width:520px) {
-    .grid { grid-template-columns:1fr 1fr; gap:10px; }
-    .stat { min-height:102px; padding:14px; } .stat b { font-size:23px; }
-    header .header-label { display:none; } main { padding-inline:10px; }
-  }
 </style>
 </head>
 <body>
@@ -107,18 +68,12 @@
 </section>
 
 <div id="app" hidden>
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-mark">ب</div>
-      <div class="brand-text"><strong>البيان التعليمية</strong><span>لوحة الإدارة</span></div>
-    </div>
-    <nav id="nav"></nav>
-  </aside>
   <header>
-    <h1 id="pageTitle">نظرة عامة</h1>
-    <button class="btn ghost icon-btn" id="refreshBtn" title="تحديث"><span aria-hidden="true">↻</span><span class="header-label"> تحديث</span></button>
-    <button class="btn ghost icon-btn" id="logoutBtn" title="خروج"><span aria-hidden="true">↪</span><span class="header-label"> خروج</span></button>
+    <h1>البيان التعليمية - الإدارة</h1>
+    <button class="btn ghost" id="refreshBtn">تحديث</button>
+    <button class="btn ghost" id="logoutBtn">خروج</button>
   </header>
+  <nav id="nav"></nav>
   <main>
     <section data-tab="overview"></section>
     <section data-tab="apps" hidden></section>
@@ -221,16 +176,13 @@ $('#refreshBtn').onclick = () => showTab(current);
 
 /* ---------- Navigation ---------- */
 function buildNav() {
-  const icons = { overview:'⌂', apps:'＋', teachers:'♙', withdrawals:'↗', live:'◉', suspended:'⊘', notifications:'♢', settings:'⚙' };
   $('#nav').innerHTML = TABS.map(([k, label]) =>
-    `<button data-k="${k}"><span class="nav-icon">${icons[k]}</span><span class="nav-label">${label}</span>${k === 'notifications' ? '<span class="badge" id="nbadge" hidden></span>' : ''}</button>`).join('');
+    `<button data-k="${k}">${label}${k === 'notifications' ? '<span class="badge" id="nbadge" hidden></span>' : ''}</button>`).join('');
   $('#nav').onclick = e => { const b = e.target.closest('button[data-k]'); if (b) showTab(b.dataset.k); };
 }
 async function showTab(name) {
   current = name;
   clearInterval(liveTimer);
-  const tab = TABS.find(([k]) => k === name);
-  if (tab) $('#pageTitle').textContent = tab[1];
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.k === name));
   document.querySelectorAll('main > section').forEach(s => s.hidden = s.dataset.tab !== name);
   try { await ({ overview, apps, teachers, withdrawals, live, suspended, notifications, settings })[name](); }
